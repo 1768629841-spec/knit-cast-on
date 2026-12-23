@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>毛线慢慢织 · 起针试算</title>
+<style>
+*{box-sizing:border-box}body{background:#faf4e8;color:#432c21;font:16px/1.6 system-ui;margin:auto;padding:26px 18px;max-width:500px}
+header{color:#9d4921;font-weight:bold;letter-spacing:3px}h1{font-size:28px;margin:8px 0}p,small{font-size:14px;color:#705b4e}form,section{display:grid;grid-template-columns:1fr 1fr;gap:12px}input,button,article{border-radius:14px;padding:12px;border:1px solid #dac6ac;background:#fffdf8;color:inherit}input{display:block;width:100%;font-size:21px;margin-top:5px;color:#205f58;font-weight:bold}label{font-size:14px}button{cursor:pointer;padding:6px 12px;float:right}article b{font-size:26px;display:block}article:first-child{background:#23574e;color:white;border:0}section article:only-child{grid-column:span 2}h3{font-size:16px;margin:20px 0 10px}footer{border-top:1px dashed #bc9a75;padding-top:12px;font-size:13px}
+</style>
+<button id="reset">还原示例</button><header>毛线慢慢织</header>
+<h1>该起多少针？</h1><p>适合整片均匀重复的花样。改下方四个数，看看哪种宽度更合适。</p>
+<form onsubmit="return false">
+<label>整片目标宽度（厘米）<input type="number" step="any" value="47"></label>
+<label>原花样洗后每 10 厘米针数<input type="number" step="any" value="22"></label>
+<label>每组花样针数<input type="number" value="4"></label>
+<label>两侧固定针数合计<input type="number" value="2"></label>
+</form><p>平针填 1。固定针只算重复区以外的针，已含在花样里的别再加。没有就填 0。</p>
+<div id="out" aria-live="polite"></div>
+<p>宽度按同一密度估算，含两侧固定针，未扣缝份。宽边、拼花或需要塑形时请分区另算。先看偏差能否接受，再决定起针数。</p>
+<footer>《棒针新手图解指南》 · 第 5 章量小样　/　第 6 章调针数　/　第 14 章记结果<br>片织要缝合的：算完每侧再加 1 针缝份（例：130 针 → 起 132）。</footer>
+<script>
+function calc([w,g,r,e]){
+if(![w,g,r,e].every(Number.isFinite)||w<=0||g<=0||r<1||e<0||!Number.isInteger(r)||!Number.isInteger(e)||Math.max(w,g,r,e)>10000)return null;
+const t=w*g/10,q=+( (t-e)/r ).toFixed(9);
+return [...new Set([Math.max(1,Math.floor(q)),Math.max(1,Math.ceil(q))])].map(k=>({k,n:k*r+e,width:(k*r+e)*10/g}));
+}
+const inputs=[...document.querySelectorAll('input')],out=document.querySelector('#out');
+function show(){
+let a=inputs.map(i=>i.valueAsNumber),[w,g,r,e]=a,rows=calc(a);
+if(!rows){out.textContent='请填完整。宽度和密度要大于 0，每组至少 1 针，针数用非负整数，各项不超过 10000。';return}
+if(e>=w*g/10){out.innerHTML='<h3>两侧固定针已经达到目标宽度的针数</h3><p>理论针数 '+ +(w*g/10).toFixed(2)+' 针，固定针 '+e+' 针。先核对固定针数或目标宽度。</p>';return}
+out.innerHTML='<h3>理论针数 '+ +(w*g/10).toFixed(2)+' 针 · '+(rows.length===2?'两种排法':rows[0].width>w+1e-7?'最少一组已超宽':'刚好排满')+'</h3><section>'+rows.map(({k,n,width})=>'<article>'+k+' 组 × '+r+' ＋ '+e+'<b>'+n+' 针</b>约 '+width.toFixed(1)+' 厘米<br>'+(Math.abs(width-w)<.05?'偏差小于 0.05 厘米':(width>w?'宽了 ':'窄了 ')+Math.abs(width-w).toFixed(1)+' 厘米')+'</article>').join('')+'</section>';
+}
+document.querySelector('form').oninput=show;document.querySelector('#reset').onclick=()=>{document.querySelector('form').reset();show()};show()
+</script></html>
